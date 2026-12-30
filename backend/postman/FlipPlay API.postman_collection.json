@@ -1,0 +1,117 @@
+{
+  "info": {
+    "_postman_id": "b4bc9e2d-a413-4bde-987b-fc48c9536077",
+    "name": "FlipPlay API",
+    "description": "Local coursework collection for authentication, public media, creator CRUD and uploads, and user collections.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register user",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"{{newName}}\",\n  \"email\": \"{{newEmail}}\",\n  \"password\": \"{{newPassword}}\",\n  \"password_confirmation\": \"{{newPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auth/register"
+          },
+          "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.variables.set('newEmail', 'flipplay-postman-' + Date.now() + '@example.test');"] } }, { "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) {", "  const data = pm.response.json();", "  pm.environment.set('token', data.access_token);", "  pm.environment.set('userId', data.user.id);", "}"] } }]
+        },
+        {
+          "name": "Login creator",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{creatorEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Login succeeds', () => pm.response.to.have.status(200));", "if (pm.response.code === 200) {", "  const data = pm.response.json();", "  pm.environment.set('token', data.access_token);", "  pm.environment.set('userId', data.user.id);", "}"] } }]
+        },
+        {
+          "name": "Login user",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Login succeeds', () => pm.response.to.have.status(200));", "if (pm.response.code === 200) {", "  const data = pm.response.json();", "  pm.environment.set('token', data.access_token);", "  pm.environment.set('userId', data.user.id);", "}"] } }]
+        },
+        {
+          "name": "Current user",
+          "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Current user (legacy alias)",
+          "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/user" }
+        },
+        {
+          "name": "Logout",
+          "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/auth/logout" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) pm.environment.unset('token');"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Public media",
+      "item": [
+        { "name": "List media", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/media" } },
+        { "name": "Show media", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/media/{{mediaId}}" } }
+      ]
+    },
+    {
+      "name": "Creator media",
+      "item": [
+        { "name": "List my media", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/creator/media" } },
+        {
+          "name": "Create media",
+          "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"{{requestTitle}}\",\n  \"type\": \"anime\",\n  \"genre\": \"Fantasy, Adventure\",\n  \"description\": \"Media dibuat dari Postman.\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/creator/media" },
+          "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.variables.set('requestTitle', 'Postman Demo ' + Date.now());"] } }, { "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) {", "  const item = pm.response.json().data;", "  pm.environment.set('mediaId', item.id);", "  pm.environment.set('creatorMediaId', item.id);", "}"] } }]
+        },
+        { "name": "Show my media", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/creator/media/{{creatorMediaId}}" } },
+        {
+          "name": "Update media (JSON)",
+          "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "PATCH", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"{{updatedTitle}}\",\n  \"genre\": \"Fantasy, Drama\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/creator/media/{{creatorMediaId}}" },
+          "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.variables.set('updatedTitle', 'Postman Updated ' + Date.now());"] } }]
+        },
+        {
+          "name": "Upload cover (multipart PATCH)",
+          "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "body": { "mode": "formdata", "formdata": [{ "key": "_method", "value": "PATCH", "type": "text" }, { "key": "cover", "type": "file", "src": "" }] }, "url": "{{baseUrl}}/creator/media/{{creatorMediaId}}" }
+        },
+        { "name": "Delete media", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/creator/media/{{creatorMediaId}}" } }
+      ]
+    },
+    {
+      "name": "Creator aliases",
+      "item": [
+        {
+          "name": "Create media (alias)",
+          "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"{{aliasTitle}}\",\n  \"type\": \"manga\",\n  \"genre\": \"Adventure\",\n  \"description\": \"Created through the creator alias.\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/media" },
+          "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.variables.set('aliasTitle', 'Postman Alias ' + Date.now());"] } }, { "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) {", "  const item = pm.response.json().data;", "  pm.environment.set('mediaId', item.id);", "  pm.environment.set('creatorMediaId', item.id);", "}"] } }]
+        },
+        { "name": "Update media (alias)", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "PATCH", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"genre\": \"Adventure, Drama\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/media/{{mediaId}}" } },
+        { "name": "Delete media (alias)", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/media/{{mediaId}}" } }
+      ]
+    },
+    {
+      "name": "User collection",
+      "item": [
+        { "name": "List my collection", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/users/{{userId}}/collection" } },
+        { "name": "Add media to collection", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/users/{{userId}}/collection/{{mediaId}}" } },
+        { "name": "Remove media from collection", "request": { "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/users/{{userId}}/collection/{{mediaId}}" } }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "token", "value": "" },
+    { "key": "userId", "value": "1" },
+    { "key": "mediaId", "value": "1" },
+    { "key": "creatorMediaId", "value": "1" },
+    { "key": "requestTitle", "value": "Postman Demo" },
+    { "key": "updatedTitle", "value": "Postman Demo Updated" },
+    { "key": "aliasTitle", "value": "Postman Alias" }
+  ]
+}

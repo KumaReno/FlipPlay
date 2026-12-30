@@ -1,7 +1,7 @@
 # Dependencies
-/node_modules/
-/modul3-demo/vendor/
-/modul4-demo/vendor/
+/frontend/node_modules/
+/backend/vendor/
+/coursework/modul3-demo/vendor/
 
 # Local environment and secrets
 **/.env
@@ -9,6 +9,6 @@
 !**/.env.example
 
 # Generated Laravel files
-/modul4-demo/public/build/
-/modul4-demo/storage/*.key
-/modul4-demo/.phpunit.cache
+/backend/public/build/
+/backend/storage/*.key
+/backend/.phpunit.cache
